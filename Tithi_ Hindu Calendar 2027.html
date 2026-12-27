@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tithi: Hindu Calendar 2027</title>
+<meta name="claude:search" content="A 2027 Hindu calendar and panchang. Browse festivals with explanations, check daily tithi, nakshatra, Rahu Kaal and Abhijit muhurat for Indian cities, see shubh muhurat dates, and ask an AI questions about any day.">
+<style>
+:root{--bg:#fbf7f0;--card:#fff;--ink:#2b2118;--mut:#75685a;--line:#e8ddcc;--acc:#b4470f;--soft:#fdeedb;--good:#24704a;--bad:#a8322b}
+@media (prefers-color-scheme:dark){:root{--bg:#17120e;--card:#211a14;--ink:#f2e9dc;--mut:#b0a292;--line:#3a2f24;--acc:#f29a52;--soft:#3a2614;--good:#6fcf97;--bad:#f08a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1020px;margin:auto;padding:20px 14px 48px}h1,h2,h3{font-family:Georgia,serif;margin:0 0 8px;line-height:1.25}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}button:focus-visible{outline:2px solid var(--acc)}.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.mut{color:var(--mut);font-size:13px}
+</style></head><body><main>
+<style>header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end}h1{color:var(--acc);font-size:30px}nav{margin-top:12px}</style>
+<header><div><h1>Tithi · तिथि</h1><div class="mut">Hindu calendar 2027: festivals, panchang and muhurat</div></div>
+<label class="mut">Timings for <select id="city"></select></label></header>
+<nav class="row"><button data-v="cal" class="on">Calendar</button><button data-v="fest">Festivals</button><button data-v="muh">Shubh muhurat</button><button data-v="ask">Ask AI</button></nav>
+
+<style>.wrap{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}@media(max-width:760px){.wrap{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.grid b{text-align:center;font-size:12px;color:var(--mut)}
+.day{min-width:0;min-height:66px;padding:4px;text-align:left;overflow:hidden;line-height:1.2}.day span{display:block;font-size:10px;color:var(--mut)}.day em{display:block;font-style:normal;font-size:10px;color:var(--acc);font-weight:600}
+@media(max-width:560px){.day{min-height:44px;text-align:center}.day span,.day em{display:none}}.day.fest{background:var(--soft)}.day.sel{border:2px solid var(--acc)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0}dt{color:var(--mut)}dd{margin:0}.good{color:var(--good)}.bad{color:var(--bad)}</style>
+<section id="cal"><div class="wrap"><div class="card"><div class="row"><button id="prev" aria-label="Previous month">‹</button><h2 id="mname" style="flex:1;text-align:center;margin:0"></h2><button id="next" aria-label="Next month">›</button></div><div class="grid" id="grid"></div></div>
+<div class="card" id="detail"></div></div></section>
+
+<section id="fest" hidden><div class="card"><input id="q" placeholder="Search festivals, e.g. Diwali or Ekadashi" style="width:100%"><div id="flist"></div></div></section>
+<section id="muh" hidden><div class="card"><div class="row"><select id="occ"></select></div><div id="mlist"></div>
+<p class="mut">Dates as published by <a href="https://www.astrosage.com/2027/auspicious-muhurat-2027-dates.asp" style="color:var(--acc)">AstroSage</a> for New Delhi. * falls in Kharmas (skip if your family avoids it). # falls in Chaturmas (ask a priest first). Publishers differ, so confirm with your family priest before fixing a ceremony.</p></div></section>
+<section id="ask" hidden><div class="card"><h2>Ask about a date or ritual</h2><p class="mut">Answers come from AI and can be wrong. It is given the selected day's details.</p><div id="ctx" class="mut"></div>
+<div class="row" style="margin-top:8px"><input id="question" style="flex:1;min-width:200px" placeholder="What should I do on this day?"><button id="go">Ask</button></div><div id="ans" style="white-space:pre-wrap;margin-top:12px"></div></div></section>
+<p class="mut">Panchang values are computed in your browser with approximate astronomy (Lahiri ayanamsa) at local sunrise; near a changeover they can differ from a printed panchang. The tithi shown is the one at sunrise, while some festivals (such as Diwali or Shivaratri) are set by the tithi in the evening or at night. Festival dates follow <a href="https://www.astrosage.com/2027/hindu-holidays-2027.asp" style="color:var(--acc)">AstroSage's New Delhi list</a>; regional observance varies.</p>
+<script>
+const Y=2027,$=i=>document.getElementById(i),M="January February March April May June July August September October November December".split(" ");
+const FEST=[
+"3 Saphala Ekadashi;14 Lohri;15 Makar Sankranti / Pongal;19 Pausha Putrada Ekadashi;22 Pausha Purnima;25 Sakat Chauth",
+"2 Shattila Ekadashi;6 Mauni Amavasya / Solar Eclipse;11 Vasant Panchami;13 Ratha Saptami;14 Bhishma Ashtami;17 Jaya Ekadashi;20 Magha Purnima;21 Lunar Eclipse",
+"4 Vijaya Ekadashi;6 Maha Shivaratri;8 Somavati Amavasya;15 Meena Sankranti;18 Amalaki Ekadashi;21 Holika Dahan;22 Holi;30 Sheetala Ashtami",
+"2 Papamochani Ekadashi;7 Chaitra Navratri / Ugadi / Gudi Padwa;9 Gangaur;12 Yamuna Chhath;14 Mesha Sankranti (Solar New Year);15 Ram Navami;17 Kamada Ekadashi;20 Hanuman Jayanti",
+"2 Varuthini Ekadashi;8 Parashurama Jayanti;9 Akshaya Tritiya;12 Ganga Saptami;14 Sita Navami;15 Vrishabha Sankranti;16 Mohini Ekadashi;18 Narasimha Jayanti;20 Buddha Purnima;21 Narada Jayanti",
+"1 Apara Ekadashi;4 Vat Savitri / Shani Jayanti;13 Ganga Dussehra;14 Nirjala Ekadashi;15 Mithuna Sankranti;18 Vat Purnima;30 Yogini Ekadashi",
+"5 Jagannath Rath Yatra;14 Devshayani Ekadashi;17 Karka Sankranti;18 Guru Purnima;19 Sawan begins (North India);26 Sawan Somwar;29 Kamika Ekadashi;31 Sawan Shivaratri",
+"2 Hariyali Amavasya / Solar Eclipse;4 Hariyali Teej;6 Nag Panchami;7 Kalki Jayanti;8 Tulsidas Jayanti;9 Sawan Somwar;12 Shravana Putrada Ekadashi;13 Varalakshmi Vrat;16 Sawan Somwar;17 Raksha Bandhan;20 Kajari Teej;25 Krishna Janmashtami;28 Aja Ekadashi",
+"3 Hartalika Teej;4 Ganesh Chaturthi;6 Balarama Jayanti;8 Radha Ashtami;11 Parsva Ekadashi;12 Onam;14 Anant Chaturdashi / Ganesh Visarjan;15 Bhadrapada Purnima;16 Pitru Paksha begins;17 Vishwakarma Puja;26 Indira Ekadashi;29 Sarva Pitru Amavasya;30 Sharad Navratri begins",
+"6 Saraswati Avahan;7 Durga Ashtami;8 Maha Navami;9 Dussehra;11 Papankusha Ekadashi;14 Sharad Purnima;18 Karwa Chauth;22 Ahoi Ashtami;25 Rama Ekadashi;26 Govatsa Dwadashi;27 Dhanteras;28 Naraka Chaturdashi;29 Diwali / Lakshmi Puja;30 Govardhan Puja;31 Bhai Dooj",
+"4 Chhath Puja;8 Kansa Vadh;10 Devutthana Ekadashi;11 Tulsi Vivah;14 Kartika Purnima / Dev Diwali;17 Vrishchika Sankranti;20 Kalabhairava Jayanti;24 Utpanna Ekadashi",
+"3 Vivah Panchami;9 Mokshada Ekadashi / Gita Jayanti;13 Dattatreya Jayanti;16 Dhanu Sankranti;23 Saphala Ekadashi;27 Somavati Amavasya"
+].flatMap((s,m)=>s.split(";").map(x=>{const i=x.indexOf(" ");return{m,d:+x.slice(0,i),n:x.slice(i+1)}}));
+// first match wins: [pattern, explanation]
+const INFO=[
+[/Lohri/,"Punjabi winter harvest festival. Families gather round a bonfire and offer sesame, jaggery and popcorn."],
+[/Makar/,"The Sun enters Capricorn (Makara). A harvest festival marked by holy baths, charity, til-gud sweets and kites."],
+[/Vasant/,"Welcomes spring and honours Saraswati, goddess of learning. People wear yellow and children are often introduced to writing."],
+[/Ratha Saptami/,"Honours Surya, the Sun god, and his chariot's northward turn. Morning bath and offering of water to the Sun."],
+[/Bhishma/,"Remembers Bhishma of the Mahabharata; water offerings are made for him and for ancestors."],
+[/Shivaratri/,"The night of Shiva. Devotees fast, stay awake and offer water, milk and bel leaves to the Shivling."],
+[/Holika/,"Bonfire night recalling Prahlad's rescue and the burning of Holika: good outlasting evil."],
+[/^Holi/,"Festival of colours marking spring, linked with Radha and Krishna. People play with gulal and share gujiya."],
+[/Sheetala/,"Worship of Sheetala Mata for family health. Food cooked the day before is eaten cold."],
+[/Ugadi/,"Lunar new year and start of nine days of Devi worship. Homes are decorated and a gudi is raised in Maharashtra."],
+[/Gangaur/,"Women, especially in Rajasthan, worship Gauri (Parvati) for marital happiness."],
+[/Yamuna/,"Celebrates the descent of the river Yamuna, mainly in Mathura and Vrindavan."],
+[/Ram Navami/,"Birth of Lord Rama. Fasting, Ramayana reading and midday worship."],
+[/Hanuman/,"Birth of Hanuman. Temple visits and recitation of the Hanuman Chalisa."],
+[/Akshaya/,"'Never diminishing' day, popular for new beginnings, charity and buying gold."],
+[/Parashurama/,"Birth of Parashurama, the sixth avatar of Vishnu."],
+[/Ganga/,"Honours the river Ganga. Devotees bathe, pray and give charity."],
+[/Sita/,"Birth of Sita. Women often fast and pray for family wellbeing."],
+[/Narasimha/,"Vishnu's man-lion avatar, who protected Prahlad. Fast until evening worship."],
+[/Buddha/,"Full moon of Vaishakha, marking the Buddha's birth, enlightenment and passing."],
+[/Narada/,"Honours the sage Narada, devotee and messenger of the gods."],
+[/Vat/,"Married women tie threads round a banyan tree, recalling Savitri who won back Satyavan's life."],
+[/Nirjala/,"The strictest Ekadashi, traditionally kept without water. Skip the waterless fast if unwell or pregnant."],
+[/Rath Yatra/,"Jagannath, Balabhadra and Subhadra ride great chariots through Puri."],
+[/Devshayani/,"Vishnu is said to begin his sleep; Chaturmas starts and many ceremonies pause."],
+[/Guru/,"Honours teachers and the sage Vyasa."],
+[/Sawan|Somwar/,"The month of Shravan is dear to Shiva; Mondays are kept with fasting and abhishek."],
+[/Teej/,"Women's festival honouring Parvati's union with Shiva, with fasting, swings and mehndi."],
+[/Nag/,"Worship of serpent deities for protection of the family."],
+[/Kalki/,"Honours Kalki, the avatar of Vishnu yet to come."],
+[/Tulsidas/,"Birth anniversary of the poet of the Ramcharitmanas."],
+[/Varalakshmi/,"Vow to Lakshmi for household prosperity, popular in South India."],
+[/Raksha/,"Sisters tie a rakhi on brothers, who promise care and protection."],
+[/Janmashtami/,"Krishna's birth, celebrated at midnight after a day's fast; dahi handi follows."],
+[/Ganesh Chaturthi/,"Birth of Ganesha, remover of obstacles. Idols are installed and modak offered."],
+[/Balarama/,"Birth of Balarama, Krishna's elder brother."],
+[/Radha/,"Birth of Radha, celebrated especially in Barsana."],
+[/Onam/,"Kerala's harvest festival welcoming King Mahabali, with pookalam flower carpets and a sadya feast."],
+[/Anant/,"Worship of Vishnu as Ananta, and the farewell immersion of Ganesha idols."],
+[/Pitru/,"A fortnight, or its closing day, for shraddha and tarpan in memory of ancestors."],
+[/Vishwakarma/,"Honours the divine architect; tools and machines are worshipped."],
+[/Navratri|Saraswati|Ashtami.*Durga|Durga|Maha Navami/,"Part of Navratri: nine nights for the forms of the Goddess, with fasting, Durga and Saraswati puja and Kanya pujan."],
+[/Dussehra/,"Rama's victory over Ravana and Durga's over Mahishasura. Ravana effigies are burned."],
+[/Sharad/,"Full moon night when kheer is left in moonlight; Lakshmi is worshipped."],
+[/Karwa/,"Married women fast until moonrise for their husbands' long life."],
+[/Ahoi/,"Mothers fast for their children's wellbeing."],
+[/Govatsa/,"Worship of cows and calves."],
+[/Dhanteras/,"Starts Diwali. Dhanvantari and Lakshmi are worshipped; metal utensils or gold are bought."],
+[/Naraka/,"Krishna's defeat of Narakasura; early oil bath and lamps."],
+[/Dev Diwali/,"Kartika full moon: river baths, lamps on the ghats of Varanasi and Guru Nanak Jayanti."],
+[/Diwali/,"Festival of lights: Lakshmi and Ganesha puja, lamps and sweets, recalling Rama's return to Ayodhya."],
+[/Govardhan/,"Krishna lifting Govardhan hill; a mountain of food (annakut) is offered."],
+[/Bhai/,"Sisters apply tilak and pray for their brothers."],
+[/Chhath/,"Offerings to the setting and rising Sun, central to Bihar and eastern UP."],
+[/Kansa/,"Marks Krishna's slaying of Kansa, mainly in Mathura."],
+[/Devutthana/,"Vishnu awakens, Chaturmas ends and the wedding season resumes."],
+[/Tulsi/,"Ceremonial marriage of the Tulsi plant to Vishnu."],
+[/Kalabhairava/,"Honours Bhairava, a fierce form of Shiva."],
+[/Vivah Panchami/,"Anniversary of the wedding of Rama and Sita."],
+[/Gita/,"The day Krishna is said to have spoken the Bhagavad Gita; also a fast for Vishnu."],
+[/Dattatreya/,"Birth of Dattatreya, who embodies Brahma, Vishnu and Shiva."],
+[/Sankat|Sakat/,"Fast to Ganesha for children's wellbeing, broken after sighting the moon."],
+[/Eclipse/,"An eclipse. Many observe sutak rules where it is visible; visibility depends on your location."],
+[/Ekadashi/,"Eleventh lunar day, kept for Vishnu with fasting (usually no grains) and prayer."],
+[/Sankranti/,"The Sun moves into a new zodiac sign; a day for bathing and charity."],
+[/Purnima/,"Full moon day: fasting, bathing, charity and Satyanarayan puja."],
+[/Amavasya/,"New moon day for honouring ancestors and giving charity."]];
+const info=n=>(INFO.find(x=>x[0].test(n))||[,""])[1];
+
+const MU={Marriage:"15 18 19 20 24 26 27 30 31|2 3 9 10 11 14 15 21 22 25 26 27 28|1 2 3 4 9 10 14|18 19 21 23 24 25 26 27 28|4 7 9 13 14 15 16 17 18 19 20 21 22 23 24 25 30 31|1 5 9 10 11 12 13 15 16 17 19 20 21 26 27 28|1||||10 11 15 16 20 21 23 24 25 26 29|2 7 8 9 12 13 14",
+"Griha Pravesh":"1* 4*|11 22 24 27|3 10 11 15* 22* 24* 26* 27*||7 8 15 17 20 21 31|5 14 16 21|1 2||||5# 11 15 22 25|2 8 9 22* 25*",
+"Vehicle purchase":"1 4 10 15 18 20 22 27 29 31|7 11 18 19 24 25 28|5 10 11 15 17 18 22 24 25 26|1 2 4 7 11 12 14 21 23 28 29 30|10 16 17 20 21 26 28 31|7 13 14 16 23 24 25|1 2 4 11 12 14 19 21 25 29|6 16 18 22 25 26 27 29|2 3 5 13 15 23 26 30|4 10 11 15 20 22 27 29 31|8 11 18 19 24 25 28|3 6 8 9 13 15 16 22 23 30",
+"Property purchase":"2 3 7 12 13 23 31|11 16 20 21 26|2 3 8 17 26 27|6 7 11 12 15 16 25 26 27|1 2 10 11 14 15 19 20 21 31|1 5 9 18 19|4 7 8 13 14 17 18 23 25|2 3 12 21 22 26 27 28 31|1 5 6 9 10 15 16 25 26|4 15 20 24 25 30|2 3 4 9 18 22 27 28|8 9 13 14 17 18 27 28",
+Namkaran:"1 3 4 8 10 13 14 15 18 20 22 27 28 29 31|7 8 11 12 18 19 22 24 25 28|3 4 5 10 11 14 15 18 22 24 25 26|1 2 4 7 8 11 12 14 18 21 23 28 29|3 7 12 16 17 20 21 26 28 30 31|2 11 13 14 16 21 24 25 27|1 2 5 8 9 11 12 14 18 19 21 25 26 29 30|6 8 16 18 20 22 23 25 26 27 29|1 2 3 5 6 10 12 15 16 17 22 23 26 30|1 4 10 11 14 15 20 22 27 29 31|4 5 8 10 11 15 18 19 22 24 25 28|2 3 5 6 8 9 10 13 16 19 20 22 23 24 29 30",
+Mundan:"|8 18 19 24 25|5 11 17* 18* 24* 25*|1* 2* 8* 30|10 12 17 21 27|7 14 18 23 24|5|||||"};
+const mdays=(k,m)=>(MU[k].split("|")[m]||"").split(" ").filter(Boolean);
+
+const CITY={"New Delhi":[28.61,77.21],Mumbai:[19.08,72.88],Kolkata:[22.57,88.36],Chennai:[13.08,80.27],Bengaluru:[12.97,77.59],Varanasi:[25.32,82.97],Ahmedabad:[23.02,72.57],Hyderabad:[17.39,78.49]};
+const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),nm=x=>((x%360)+360)%360;
+function sun(jd){const T=(jd-2451545)/36525,g=357.52911+35999.05029*T;return nm(280.46646+36000.76983*T+(1.914602-.004817*T)*sin(g)+.019993*sin(2*g)-.00569)}
+function moon(jd){const T=(jd-2451545)/36525,L=218.3164477+481267.88123421*T,D=297.8501921+445267.1114034*T,S=357.5291092+35999.0502909*T,m=134.9633964+477198.8675055*T,F=93.272095+483202.0175233*T;
+return nm(L+[[6.288774,0,0,1,0],[1.274027,2,0,-1,0],[.658314,2,0,0,0],[.213618,0,0,2,0],[-.185116,0,1,0,0],[-.114332,0,0,0,2],[.058793,2,0,-2,0],[.057066,2,-1,-1,0],[.053322,2,0,1,0],[.045758,2,-1,0,0],[-.040923,0,1,-1,0],[-.03472,1,0,0,0],[-.030383,0,1,1,0],[.015327,2,0,0,-2],[-.012528,0,0,1,2],[.01098,0,0,1,-2],[.010675,4,0,-1,0],[.010034,0,0,3,0]].reduce((a,t)=>a+t[0]*sin(t[1]*D+t[2]*S+t[3]*m+t[4]*F),0))}
+// returns [sunrise,sunset] in IST hours
+function riseSet(m,d,[lat,lon]){const n=Math.round((Date.UTC(Y,m,d)-Date.UTC(2000,0,1))/864e5),J=n-lon/360,g=nm(357.5291+.98560028*J),C=1.9148*sin(g)+.02*sin(2*g),l=nm(g+C+282.9372),noon=J+.0053*sin(g)-.0069*sin(2*l),dec=Math.asin(sin(l)*sin(23.44))/R,h=Math.acos((sin(-.833)-sin(lat)*sin(dec))/(cos(lat)*cos(dec)))/R,ist=((noon+.5)%1+1)%1*24+5.5-12+12;const t=((noon*24+12+5.5)%24+24)%24;return[t-h/15,t+h/15]}
+const TI="Pratipada Dwitiya Tritiya Chaturthi Panchami Shashthi Saptami Ashtami Navami Dashami Ekadashi Dwadashi Trayodashi Chaturdashi".split(" ");
+const NK="Ashwini,Bharani,Krittika,Rohini,Mrigashira,Ardra,Punarvasu,Pushya,Ashlesha,Magha,Purva Phalguni,Uttara Phalguni,Hasta,Chitra,Swati,Vishakha,Anuradha,Jyeshtha,Mula,Purva Ashadha,Uttara Ashadha,Shravana,Dhanishta,Shatabhisha,Purva Bhadrapada,Uttara Bhadrapada,Revati".split(",");
+const YG="Vishkambha,Priti,Ayushman,Saubhagya,Shobhana,Atiganda,Sukarma,Dhriti,Shula,Ganda,Vriddhi,Dhruva,Vyaghata,Harshana,Vajra,Siddhi,Vyatipata,Variyana,Parigha,Shiva,Siddha,Sadhya,Shubha,Shukla,Brahma,Indra,Vaidhriti".split(",");
+const WD="Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
+const hm=h=>{let t=Math.round(((h%24)+24)%24*60);const H=Math.floor(t/60)%24;return`${H%12||12}:${String(t%60).padStart(2,"0")} ${H<12?"AM":"PM"}`};
+function panchang(m,d,city){const[r,s]=riseSet(m,d,CITY[city]),jd=Date.UTC(Y,m,d)/864e5+2440587.5+(r-5.5)/24,a=sun(jd),b=moon(jd),ay=24.23,t=Math.floor(nm(b-a)/12),w=new Date(Y,m,d).getDay(),L=s-r,
+part=i=>`${hm(r+L*(i-1)/8)} – ${hm(r+L*i/8)}`;
+return{w,r,s,t,paksha:t<15?"Shukla":"Krishna",tithi:t==14?"Purnima":t==29?"Amavasya":TI[t%15],nak:NK[Math.floor(nm(b-ay)/(360/27))],yoga:YG[Math.floor(nm(a+b-2*ay)/(360/27))],
+rahu:part([8,2,7,5,6,4,3][w]),yama:part([5,4,3,2,1,7,6][w]),gulika:part([7,6,5,4,3,2,1][w]),abhijit:w==3?"Not observed on Wednesday":`${hm(r+L*7/15)} – ${hm(r+L*8/15)}`,brahma:`${hm(r-1.6)} – ${hm(r-.8)}`}}
+
+let sel={m:0,d:1},city="New Delhi";
+const now=new Date();if(now.getFullYear()==Y)sel={m:now.getMonth(),d:now.getDate()};
+const fests=(m,d)=>FEST.filter(f=>f.m==m&&f.d==d);
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e};
+function draw(){const{m,d}=sel;$("mname").textContent=M[m]+" "+Y;const g=$("grid");g.replaceChildren(..."Sun Mon Tue Wed Thu Fri Sat".split(" ").map(x=>el("b",x)));
+for(let i=0;i<new Date(Y,m,1).getDay();i++)g.append(el("i"));
+for(let i=1;i<=new Date(Y,m+1,0).getDate();i++){const p=panchang(m,i,city),f=fests(m,i),b=el("button",i,"day"+(f.length?" fest":"")+(i==d?" sel":""));b.append(el("span",(p.t==14?"🌕 ":p.t==29?"🌑 ":p.paksha[0]+" ")+p.tithi));if(f.length)b.append(el("em",f[0].n));b.onclick=()=>{sel={m,d:i};draw()};g.append(b)}
+const p=panchang(m,d,city),x=$("detail");x.replaceChildren(el("h2",`${WD[p.w]}, ${d} ${M[m]}`));
+fests(m,d).forEach(f=>{x.append(el("h3",f.n),el("p",info(f.n)))});
+const occ=Object.keys(MU).filter(k=>mdays(k,m).some(v=>parseInt(v)==d));
+const dl=el("dl");[["Tithi",`${p.paksha} ${p.tithi}`],["Nakshatra",p.nak],["Yoga",p.yoga],["Sunrise",hm(p.r)],["Sunset",hm(p.s)],["Brahma muhurat",p.brahma,"good"],["Abhijit muhurat",p.abhijit,"good"],["Rahu Kaal",p.rahu,"bad"],["Yamaganda",p.yama,"bad"],["Gulika Kaal",p.gulika]].forEach(([k,v,c])=>dl.append(el("dt",k),el("dd",v,c)));
+x.append(dl,el("p",occ.length?"Listed as shubh for: "+occ.join(", ")+" (New Delhi)":"Not listed as a shubh date for the major ceremonies.",occ.length?"good":"mut"));
+const b=el("button","Ask AI about this day");b.onclick=()=>show("ask");x.append(b);$("ctx").textContent="Selected: "+context()}
+function context(){const{m,d}=sel,p=panchang(m,d,city);return`${d} ${M[m]} ${Y}, ${city}: ${p.paksha} ${p.tithi}, ${p.nak} nakshatra${fests(m,d).length?", "+fests(m,d).map(f=>f.n).join(", "):""}`}
+function show(v){["cal","fest","muh","ask"].forEach(i=>$(i).hidden=i!=v);document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+const open=(m,d)=>{sel={m,d};draw();show("cal")};
+function list(){const q=$("q").value.toLowerCase();$("flist").replaceChildren(...FEST.filter(f=>f.n.toLowerCase().includes(q)).map(f=>{const c=el("div",null,"card"),b=el("button",`${f.d} ${M[f.m]}`);b.onclick=()=>open(f.m,f.d);c.append(el("h3",f.n),b,el("p",info(f.n)));return c}))}
+function muh(){const k=$("occ").value;$("mlist").replaceChildren(...M.map((n,m)=>{const c=el("div",null,"card"),r=el("div",null,"row");mdays(k,m).forEach(v=>{const b=el("button",v);b.onclick=()=>open(m,parseInt(v));r.append(b)});if(!r.children.length)r.append(el("span","No muhurat listed","mut"));c.append(el("h3",n),r);return c}))}
+Object.keys(CITY).forEach(c=>$("city").append(el("option",c)));Object.keys(MU).forEach(c=>$("occ").append(el("option",c)));
+$("city").onchange=e=>{city=e.target.value;draw()};$("q").oninput=list;$("occ").onchange=muh;
+$("prev").onclick=()=>{sel={m:(sel.m+11)%12,d:1};draw()};$("next").onclick=()=>{sel={m:(sel.m+1)%12,d:1};draw()};
+draw();list();muh();
+(async()=>{const sample=await window.claude?.use?.("sample");if(!sample){$("go").disabled=true;$("ans").textContent="AI answers work only when this page is opened on claude.ai.";return}
+$("go").onclick=async()=>{const q=$("question").value.trim()||"What is special about this day and how is it observed?";$("go").disabled=true;$("ans").textContent="Thinking...";
+try{const r=await sample(`You are a careful guide to the Hindu calendar. Day: ${context()} (computed values are approximate). Question: ${q}\nAnswer simply in under 180 words, in the language of the question. Mention regional variation where it matters. Do not invent muhurat times.`,{cache:false,onText:({text})=>$("ans").textContent=text});$("ans").textContent=r.text}
+catch(e){$("ans").textContent="Could not get an answer. Please try again later."}$("go").disabled=false}})();
+</script></main></body></html>
